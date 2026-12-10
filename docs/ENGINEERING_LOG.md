@@ -1,9 +1,9 @@
-
 # CORRUPT_01 Engineering Log
 
 ## Project Information
 
 - Project: CORRUPT_01
+- Project baseline: v0.0.2-dev
 - Hardware revision: REV_00
 - Firmware version: 0.0.1-dev
 - Target: Daisy Seed3
@@ -21,7 +21,7 @@
 | M00.3 | Daisy SDK acquisition | Complete |
 | M00.4 | Reference firmware compilation | Complete |
 | M00.5 | Project repository initialization | Complete |
-| M00.6 | Desktop DSP laboratory | Pending |
+| M00.6 | Desktop DSP laboratory | Complete |
 | M00.7 | Audio engineering applications | Pending |
 | M00.8 | First signal destruction engine | Pending |
 
@@ -36,6 +36,9 @@
 - Ninja: 1.13.2
 - dfu-util: 0.11
 - Host kernel: 7.3.8-1-garuda
+- pkgconf: 3.0.11
+- libsndfile: 1.2.2
+- Python: 3.14.10
 
 ## Engineering History
 
@@ -227,7 +230,7 @@ relative to the official Blink reference firmware.
 
 Remaining internal flash capacity: 57212 bytes.
 
-Firmware binary SHA-256:
+Firmware ELF SHA-256:
 
     e831d0f220da3439303232f048c3ade49b9c5d54285b3fe7bb4abbd76b8700d8
 
@@ -284,12 +287,315 @@ Established the initial development baseline:
 
 - Firmware version: 0.0.1-dev
 - Hardware revision: REV_00
-- Intended Git tag: v0.0.1-dev
+- Git tag: v0.0.1-dev
+- Commit: 53f3ac0bfae59a2e6fb8f05a7561f318958dd832
 
 Repository initialization deliverables are complete.
+
+Verified successful push of the main branch and
+annotated development tag to GitHub.
 
 Next milestone: M00.6 - Desktop DSP laboratory.
 
 The desktop laboratory will enable development,
 auditioning and verification of portable signal
 destruction engines before embedded deployment.
+
+### LOG-0017 - Desktop Laboratory Environment
+
+Completed desktop dependency reconnaissance.
+
+Verified installed native compiler, CMake, Ninja,
+pkgconf, libsndfile and FFmpeg.
+
+Established a project-local Python virtual
+environment using Python 3.14.10.
+
+Verified Python dependencies:
+
+| Dependency | Version |
+|------------|---------|
+| NumPy | 2.5.5 |
+| SciPy | 1.18.1 |
+| Matplotlib | 3.11.2 |
+| SoundFile | 0.14.0 |
+
+Package integrity verification completed with
+no broken requirements.
+
+Confirmed support for WAV and 32-bit floating-point
+audio encoding.
+
+Recorded direct and transitive Python dependencies:
+
+- laboratory/requirements.txt
+- laboratory/requirements-lock.txt
+
+Verified virtual environment exclusion from Git.
+
+SoX installation was deferred because the current
+laboratory does not require it.
+
+### LOG-0018 - Native Build Infrastructure
+
+Created the root-level CMakeLists.txt.
+
+Established an independent C++17 native build
+using CMake and Ninja.
+
+Exposed the portable DSP implementation through
+the corrupt_dsp interface library.
+
+Integrated native DSP verification with CTest.
+
+Enabled strict compiler diagnostics and generation
+of the compilation database.
+
+Verified native executable:
+
+    build/native/test_signal_processor
+
+CTest results: 1/1 passed.
+
+The embedded Makefile build remains independent
+of the native CMake configuration.
+
+### LOG-0019 - Reference Signal Generation
+
+Created:
+
+    laboratory/test_signals/generate_signals.py
+
+Implemented synthetic audio reference generation.
+
+All six reference signals were verified as stereo
+48000 Hz floating-point WAV files using FFprobe.
+
+| Signal | Frames | Duration |
+|--------|--------|----------|
+| Sine | 240000 | 5 s |
+| Square | 240000 | 5 s |
+| Frequency sweep | 480000 | 10 s |
+| Impulse train | 240000 | 5 s |
+| White noise | 240000 | 5 s |
+| Synthetic breakbeat | 542118 | 11.294125 s |
+
+The synthetic breakbeat uses a nominal tempo
+of 170 BPM.
+
+Recorded SHA-256 checksums for the generated
+reference files.
+
+Verified generated audio exclusion from Git.
+
+### LOG-0020 - Native Audio Renderer
+
+Created:
+
+    laboratory/dsp/corrupt_render.cpp
+
+Successfully compiled the native corrupt-render
+application.
+
+Verified x86-64 executable architecture and
+dynamic linkage against libsndfile.so.1.
+
+The renderer invokes the portable SignalProcessor
+implementation using 48-frame processing blocks.
+
+Initial breakbeat rendering results:
+
+- Frames processed: 542118
+- Samples compared: 1084236
+- Audio duration: 11.294125 seconds
+- Processing time: 0.064097 seconds
+- Reported real-time factor: 176.203848
+- Input peak: -6.00 dBFS
+- Output peak: -6.00 dBFS
+- Maximum absolute error: 0.0
+- RMS error: 0.0
+- Exact sample equality: PASS
+
+Verified processing of the final partial block
+containing six frames.
+
+The reported rendering speed is a desktop
+measurement, not an embedded DSP benchmark.
+
+### LOG-0021 - Signal Analysis Utilities
+
+Created:
+
+    laboratory/analysis/analyze_audio.py
+
+Implemented audio measurements including:
+
+- Peak and RMS amplitude
+- Crest factor
+- DC offset
+- Dominant frequency estimation
+- Full-scale sample counts
+- Waveform comparison
+- Welch power spectrum estimation
+- Residual error analysis
+- Exact sample comparison
+
+Implemented PNG and JSON report generation.
+
+Verified report generation and JSON parsing.
+
+Validated measurements against the known
+stereo sine reference:
+
+| Measurement | Left | Right |
+|-------------|------|-------|
+| Dominant frequency | 1000 Hz | 1500 Hz |
+| Peak | -6.0000 dBFS | -6.0000 dBFS |
+| RMS | -9.0103 dBFS | -9.0103 dBFS |
+| Crest factor | 3.0103 dB | 3.0103 dB |
+| Full-scale samples | 0 | 0 |
+| Residual error | 0.0 | 0.0 |
+
+All listed measurements matched expectations.
+
+Breakbeat measurements:
+
+| Measurement | Left | Right |
+|-------------|------|-------|
+| Dominant frequency | 68 Hz | 68 Hz |
+| Peak | -6.0000 dBFS | -6.9809 dBFS |
+| RMS | -22.1754 dBFS | -22.2305 dBFS |
+| Crest factor | 16.1754 dB | 15.2496 dB |
+| DC offset | 9.81470522e-04 | 9.77395178e-04 |
+
+The measured breakbeat DC offset is present in
+the original reference signal and is unchanged
+by passthrough processing.
+
+The analyzer is an engineering utility, not a
+calibrated audio measurement instrument.
+
+### LOG-0022 - Automated Desktop Regression Suite
+
+Created:
+
+    scripts/test_desktop_lab.py
+
+Integrated native CTest execution, reference
+signal generation, audio rendering, analysis,
+sample verification and consolidated reporting.
+
+Verified all six reference signals:
+
+| Signal | Samples | Result |
+|--------|---------|--------|
+| Sine | 480000 | PASS |
+| Square | 480000 | PASS |
+| Frequency sweep | 960000 | PASS |
+| Impulse train | 480000 | PASS |
+| White noise | 480000 | PASS |
+| Synthetic breakbeat | 1084236 | PASS |
+| Total | 3964236 | PASS |
+
+Regression execution results:
+
+| Run | Tests passed | Samples verified | Duration |
+|-----|--------------|------------------|----------|
+| 01 | 6/6 | 3964236 | 14.030 s |
+| 02 | 6/6 | 3964236 | 13.767 s |
+
+Both runs completed with exit code 0.
+
+Total sample comparisons across both runs: 7928472.
+
+All reference signals passed exact sample equality.
+
+Maximum absolute error: 0.0.
+
+RMS error: 0.0.
+
+Repeated execution verified handling of previously
+generated regression artifacts.
+
+Generated logs, renders, plots and JSON reports
+are retained under build/regression/.
+
+### LOG-0023 - Embedded Build Regression
+
+Performed a clean embedded application rebuild.
+
+Build exit code: 0.
+
+Verified unchanged firmware size and linker
+memory utilization relative to v0.0.1-dev.
+
+| Measurement | Original | Current |
+|-------------|----------|---------|
+| Text | 72252 B | 72252 B |
+| Data | 1608 B | 1608 B |
+| BSS | 28012 B | 28012 B |
+| FLASH | 73860 B | 73860 B |
+| SRAM | 12520 B | 12520 B |
+| RAM_D2 | 16 KiB | 16 KiB |
+
+Internal flash utilization remains 56.35%.
+
+Remaining internal flash capacity: 57212 bytes.
+
+External SDRAM and QSPI flash remain unused.
+
+All observed compiler diagnostics matched the
+existing warning baseline.
+
+Current firmware ELF SHA-256:
+
+    e451f56faae2085ed01bd8dd3756145c872c0e79183fddea8fef1e804d524652
+
+The ELF checksum differs from LOG-0014 despite
+unchanged application source and memory utilization.
+
+The cause has not been established.
+
+Recorded BUILD-008 for firmware build
+reproducibility investigation.
+
+Successful compilation does not establish
+functional equivalence or hardware operation.
+
+### LOG-0024 - Desktop Laboratory Closeout
+
+Completed final native clean rebuild.
+
+Native build exit code: 0.
+
+CTest results: 1/1 passed.
+
+Verified no tracked changes under:
+
+- firmware/
+- dsp/
+- lib/
+
+Verified clean working trees for all nine
+recursive Git submodules.
+
+Tracked-file whitespace validation passed.
+
+Established separate project and firmware
+version identifiers:
+
+- Intended project baseline: v0.0.2-dev
+- Embedded firmware version: 0.0.1-dev
+- Hardware revision: REV_00
+
+Desktop laboratory engineering deliverables
+are complete.
+
+Final repository staging, commit, tag and
+remote verification constitute milestone closeout.
+
+Next milestone: M00.7 - Audio engineering applications.
+
+Following workstation audio application setup,
+development will proceed to M00.8 and the
+first signal destruction engine, CRUSH.

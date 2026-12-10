@@ -1,0 +1,8 @@
+# CORRUPT_01
+# Desktop DSP Engineering Laboratory
+# Python baseline: 3.14.10
+
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+soundfile==0.14.0

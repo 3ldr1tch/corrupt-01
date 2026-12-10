@@ -1,4 +1,3 @@
-
 # CORRUPT_01
 
 **PROGRAMMABLE SIGNAL DESTRUCTION ENGINE**
@@ -18,6 +17,7 @@ sound design, and DIY electronics.
 
 ## Development Status
 
+- Project baseline: v0.0.2-dev
 - Hardware revision: REV_00
 - Firmware version: 0.0.1-dev
 - Development phase: M00 - Pre-hardware development
@@ -29,9 +29,17 @@ sound design, and DIY electronics.
 - Independent embedded firmware compilation
 - Automated SDK dependency builds
 - Pinned upstream dependencies
-- Portable C++ DSP core
-- Native Linux DSP verification
+- Portable C++17 DSP core
 - Initial stereo passthrough firmware
+- Native Linux CMake/Ninja build environment
+- Automated CTest verification
+- Isolated Python DSP laboratory
+- Synthetic reference audio generation
+- Native stereo WAV processing
+- Waveform and spectral analysis
+- Audio residual and amplitude measurements
+- PNG and JSON engineering reports
+- Automated end-to-end audio regression testing
 - Engineering documentation and issue tracking
 
 Physical hardware validation remains pending.
@@ -99,19 +107,42 @@ Current embedded configuration:
 The callback interval does not represent measured
 end-to-end audio latency.
 
+Desktop dependencies are not required by the
+embedded firmware build.
+
 ## Repository Structure
 
-    corrupt-01/
-    ├── firmware/      Embedded application
-    ├── dsp/           Portable DSP engines
-    ├── hardware/      Hardware design files
-    ├── laboratory/    Desktop audio experimentation
-    ├── lib/           Pinned upstream dependencies
-    ├── scripts/       Build and development automation
-    ├── tests/         Automated verification
-    └── docs/          Engineering documentation
+```text
+corrupt-01/
+├── CMakeLists.txt
+├── firmware/
+│   ├── include/
+│   ├── src/
+│   └── Makefile
+├── dsp/
+│   ├── include/
+│   └── src/
+├── hardware/
+│   ├── schematics/
+│   ├── pcb/
+│   ├── enclosure/
+│   └── bom/
+├── laboratory/
+│   ├── analysis/
+│   ├── dsp/
+│   ├── recordings/
+│   ├── test_signals/
+│   ├── requirements.txt
+│   └── requirements-lock.txt
+├── lib/
+├── scripts/
+├── tests/
+└── docs/
+```
 
 ## Dependencies
+
+### Embedded SDK
 
 | Dependency | Pinned revision |
 |------------|-----------------|
@@ -122,6 +153,36 @@ Dependencies are maintained as pinned Git submodules.
 
 Recursive submodule initialization is required.
 
+### Desktop Laboratory
+
+| Dependency | Verified version |
+|------------|------------------|
+| GCC / G++ | 16.2.1 |
+| CMake | 4.5.1 |
+| Ninja | 1.13.2 |
+| pkgconf | 3.0.11 |
+| libsndfile | 1.2.2 |
+| Python | 3.14.10 |
+| NumPy | 2.5.5 |
+| SciPy | 1.18.1 |
+| Matplotlib | 3.11.2 |
+| SoundFile | 0.14.0 |
+
+Python dependencies are installed in a project-local
+virtual environment.
+
+Direct dependencies are recorded in:
+
+    laboratory/requirements.txt
+
+The complete installed Python dependency snapshot
+is recorded in:
+
+    laboratory/requirements-lock.txt
+
+The snapshot pins package versions but does not
+provide cryptographic package hash verification.
+
 ## Development Environment
 
 Initial development is conducted on Linux using:
@@ -130,12 +191,16 @@ Initial development is conducted on Linux using:
 - GCC / G++
 - GNU Make
 - CMake
+- Ninja
 - Git
 - libDaisy
 - DaisySP
 - dfu-util
 - OpenOCD
 - GDB
+- Python
+- libsndfile
+- FFmpeg
 
 ### Verified Compiler Versions
 
@@ -149,34 +214,49 @@ been verified.
 
 Install development dependencies:
 
-    sudo pacman -S --needed \
-        git \
-        base-devel \
-        arm-none-eabi-gcc \
-        arm-none-eabi-binutils \
-        arm-none-eabi-newlib \
-        arm-none-eabi-gdb \
-        dfu-util \
-        openocd \
-        cmake \
-        ninja
+```bash
+sudo pacman -S --needed \
+    git \
+    base-devel \
+    arm-none-eabi-gcc \
+    arm-none-eabi-binutils \
+    arm-none-eabi-newlib \
+    arm-none-eabi-gdb \
+    dfu-util \
+    openocd \
+    cmake \
+    ninja \
+    pkgconf \
+    libsndfile \
+    python \
+    python-pip \
+    ffmpeg
+```
 
 ## Build Instructions
 
-Run the following commands from the repository root
-unless otherwise specified.
+Run commands from the repository root unless
+otherwise specified.
+
+Examples use Bash-compatible shell syntax.
 
 ### Initialize Dependencies
 
-    git submodule update --init --recursive
+```bash
+git submodule update --init --recursive
+```
 
 ### Build SDK Dependencies
 
-    ./scripts/build_dependencies.sh --clean
+```bash
+./scripts/build_dependencies.sh --clean
+```
 
 For an incremental dependency build:
 
-    ./scripts/build_dependencies.sh
+```bash
+./scripts/build_dependencies.sh
+```
 
 Dependency build logs are available under:
 
@@ -184,43 +264,215 @@ Dependency build logs are available under:
 
 ### Build Embedded Firmware
 
-    make -C firmware -j$(nproc)
+```bash
+make -C firmware -j$(nproc)
+```
+
+For Fish:
+
+```fish
+make -C firmware -j(nproc)
+```
 
 Generated artifacts:
 
-    firmware/build/CORRUPT_01.elf
-    firmware/build/CORRUPT_01.bin
-    firmware/build/CORRUPT_01.hex
-    firmware/build/CORRUPT_01.map
+- firmware/build/CORRUPT_01.elf
+- firmware/build/CORRUPT_01.bin
+- firmware/build/CORRUPT_01.hex
+- firmware/build/CORRUPT_01.map
 
 The firmware currently targets internal flash.
 
 Physical flashing and execution procedures will be
 documented following hardware validation.
 
+### Initialize Python Laboratory
+
+```bash
+python -m venv .venv
+
+.venv/bin/python -m pip install \
+    -r laboratory/requirements-lock.txt
+
+.venv/bin/python -m pip check
+```
+
+Virtual environment activation is optional when
+invoking its Python interpreter directly.
+
+### Build Native DSP Laboratory
+
+```bash
+cmake -S . -B build/native -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=ON
+
+cmake --build build/native
+```
+
+Generated native executables:
+
+- build/native/test_signal_processor
+- build/native/corrupt-render
+
 ### Run Native DSP Tests
 
-    mkdir -p build/tests
+```bash
+ctest --test-dir build/native --output-on-failure
+```
 
-    g++ -std=c++17 \
-        -Wall \
-        -Wextra \
-        -Werror \
-        -pedantic \
-        -O2 \
-        -Idsp/include \
-        tests/test_signal_processor.cpp \
-        -o build/tests/test_signal_processor
+Direct execution:
 
-    ./build/tests/test_signal_processor
+```bash
+./build/native/test_signal_processor
+```
 
 Expected results:
 
-    [PASS] Sample rate initialization
-    [PASS] Left channel passthrough
-    [PASS] Right channel passthrough
+```text
+[PASS] Sample rate initialization
+[PASS] Left channel passthrough
+[PASS] Right channel passthrough
 
-    All DSP tests passed.
+All DSP tests passed.
+```
+
+## Desktop DSP Laboratory
+
+### Generate Reference Signals
+
+```bash
+.venv/bin/python \
+    laboratory/test_signals/generate_signals.py
+```
+
+Generated reference audio uses stereo 48 kHz
+32-bit floating-point WAV files.
+
+| Signal | Duration |
+|--------|----------|
+| Sine wave | 5 seconds |
+| Square wave | 5 seconds |
+| Frequency sweep | 10 seconds |
+| Impulse train | 5 seconds |
+| White noise | 5 seconds |
+| Synthetic 170 BPM breakbeat | 11.294125 seconds |
+
+Generated files are stored under:
+
+    laboratory/test_signals/generated/
+
+Reference signals are intended for engineering
+measurements. Use conservative monitoring levels
+when auditioning test tones, impulses and noise.
+
+### Render Audio
+
+```bash
+./build/native/corrupt-render \
+    laboratory/test_signals/generated/06_breakbeat_170bpm.wav \
+    laboratory/recordings/06_breakbeat_passthrough.wav
+```
+
+The native renderer processes audio through the
+same portable DSP implementation used by the
+embedded firmware.
+
+The current renderer uses 48-frame processing
+blocks and supports the final partial block.
+
+### Analyze Audio
+
+```bash
+.venv/bin/python \
+    laboratory/analysis/analyze_audio.py \
+    laboratory/test_signals/generated/06_breakbeat_170bpm.wav \
+    laboratory/recordings/06_breakbeat_passthrough.wav \
+    --zoom-ms 250 \
+    --require-exact
+```
+
+Analysis reports include:
+
+- Peak and RMS amplitude
+- Crest factor
+- DC offset
+- Dominant frequency estimate
+- Full-scale sample counts
+- Waveform comparison
+- Frequency spectrum comparison
+- Residual error measurements
+- Exact sample equality
+
+Reports are generated in PNG and JSON formats.
+
+Default report directory:
+
+    build/analysis/
+
+Omit --require-exact when analyzing intentional
+signal transformations.
+
+### Run Complete Desktop Regression Suite
+
+Build the native targets before running:
+
+```bash
+.venv/bin/python scripts/test_desktop_lab.py
+```
+
+The suite performs:
+
+- Native CTest verification
+- Reference signal regeneration
+- Rendering of all six reference signals
+- Exact sample comparison
+- Analysis report generation
+- SHA-256 artifact recording
+- Consolidated regression reporting
+
+Generated artifacts:
+
+```text
+build/regression/
+├── logs/
+├── renders/
+├── reports/
+└── regression_summary.json
+```
+
+The suite returns a nonzero exit code on failure.
+
+### Verified Passthrough Baseline
+
+| Reference signal | Samples verified |
+|------------------|------------------|
+| Sine wave | 480000 |
+| Square wave | 480000 |
+| Frequency sweep | 960000 |
+| Impulse train | 480000 |
+| White noise | 480000 |
+| Synthetic breakbeat | 1084236 |
+| Total | 3964236 |
+
+All six reference signals passed exact sample
+comparison during two consecutive regression runs.
+
+- Maximum absolute error: 0.0
+- RMS error: 0.0
+- Tests passed: 6/6
+- Tests failed: 0
+
+Desktop verification does not establish embedded
+real-time performance or physical audio fidelity.
+
+### Generated Artifacts
+
+Build outputs, virtual environments, generated
+reference audio, recordings and analysis reports
+are excluded from version control.
+
+Source code and dependency manifests are retained.
 
 ## Development Roadmap
 
@@ -231,7 +483,7 @@ Expected results:
 | M00.3 | Daisy SDK acquisition | Complete |
 | M00.4 | Reference firmware compilation | Complete |
 | M00.5 | Project repository initialization | Complete |
-| M00.6 | Desktop DSP laboratory | Pending |
+| M00.6 | Desktop DSP laboratory | Complete |
 | M00.7 | Audio engineering applications | Pending |
 | M00.8 | First signal destruction engine | Pending |
 
