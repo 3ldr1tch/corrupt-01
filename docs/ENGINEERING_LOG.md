@@ -3,14 +3,14 @@
 ## Project Information
 
 - Project: CORRUPT_01
-- Project baseline: v0.0.3-dev
+- Project baseline: v0.0.4-dev
 - Hardware revision: REV_00
-- Firmware version: 0.0.1-dev
+- Firmware version: 0.0.2-dev
 - Target: Daisy Seed3
 - Development host: reb00t
 - Host operating system: Garuda Linux
 - Log established: 2026-12-10
-- Last updated: 2026-12-10
+- Last updated: 2026-12-11
 
 ## Development Milestones
 
@@ -23,7 +23,7 @@
 | M00.5 | Project repository initialization | Complete |
 | M00.6 | Desktop DSP laboratory | Complete |
 | M00.7 | Audio engineering applications | Complete |
-| M00.8 | First signal destruction engine | Pending |
+| M00.8 | First signal destruction engine | Complete at release |
 
 ## Verified Toolchain Baseline
 
@@ -896,3 +896,760 @@ auditioning and embedded compilation.
 
 Physical deployment remains dependent on
 Daisy Seed3 hardware availability.
+
+
+### LOG-0032 - Audio Engineering Laboratory Release
+
+Completed repository closeout for M00.7.
+
+Established the audio engineering baseline:
+
+- Project baseline: v0.0.3-dev
+- Firmware version: 0.0.1-dev
+- Hardware revision: REV_00
+
+Release commit:
+
+c110d7fe0a88752d7d984c806a33b8601b621e26
+
+Verified successful push of the main branch
+and annotated v0.0.3-dev tag to GitHub.
+
+Confirmed clean local working tree and
+remote repository synchronization.
+
+### LOG-0033 - CRUSH Algorithm Design
+
+Established CRUSH_001 as the first portable
+signal destruction engine.
+
+Initial processing architecture:
+
+- Signed uniform quantization
+- Stereo sample-and-hold processing
+- Independent held channel values
+- Shared stereo capture timing
+- Linear wet/dry mixing
+- Transparent digital bypass
+- Deterministic engine state
+
+Selected bit-depth range:
+
+2 through 16 bits.
+
+Initial sample hold implementation:
+
+1 through 64 frames.
+
+The hold range was subsequently expanded
+following real-world audio experiments.
+
+The physical audio sample rate remains
+48000 Hz during processing.
+
+Effective sample-rate degradation is
+implemented without changing codec timing.
+
+Aliasing and quantization distortion are
+intentional sonic characteristics.
+
+No dithering, anti-alias filtering or
+automatic makeup gain was implemented.
+
+### LOG-0034 - Quantization Implementation
+
+Created:
+
+- dsp/include/engines/CrushEngine.h
+- dsp/src/engines/CrushEngine.cpp
+- tests/test_crush_engine.cpp
+
+Implemented signed uniform quantization.
+
+For bit depth b:
+
+    S = 2^(b - 1)
+
+    q(x) = clamp(round(x * S), -S, S - 1) / S
+
+Implemented nearest-integer rounding with
+halfway values rounded away from zero.
+
+Implemented parameter clamping, normalized
+input saturation and nonfinite input handling.
+
+Verified standalone native compilation.
+
+Verified standalone ARM compilation.
+
+Initial quantizer ARM object measurements:
+
+- Text: 304 bytes
+- Data: 0 bytes
+- BSS: 0 bytes
+
+No undefined symbols were reported.
+
+Quantization verification:
+
+- Assertions passed: 44/44
+- Exact quantization levels exercised: 131068
+- Monotonicity sweep points: 983055
+- Test exit status: 0
+
+### LOG-0035 - Stereo Sample-and-Hold Implementation
+
+Extended CrushEngine to implement persistent
+stereo sample-and-hold processing.
+
+Implemented:
+
+- Independent left and right held samples
+- Shared sample capture countdown
+- Configurable hold length
+- Effective sample-rate reporting
+- Persistent state across processing blocks
+- Explicit state reset
+- Parameter change state reset
+- Stereo frame processing
+- Stereo block processing
+
+Created:
+
+tests/test_crush_hold.cpp
+
+Verified sample capture timing, channel
+isolation and block boundary independence.
+
+Standalone ARM object measurements at the
+initial sample-and-hold implementation stage:
+
+- Text: 1004 bytes
+- Data: 0 bytes
+- BSS: 0 bytes
+
+No undefined symbols were reported.
+
+The original maximum hold length was
+64 frames.
+
+The maximum was subsequently expanded
+to 256 frames.
+
+### LOG-0036 - SignalProcessor Integration
+
+Replaced the original header-only passthrough
+processor with an integrated DSP architecture.
+
+Updated:
+
+dsp/include/SignalProcessor.h
+
+Created:
+
+dsp/src/SignalProcessor.cpp
+
+Implemented:
+
+- Engine selection
+- CRUSH engine ownership
+- Engine parameter forwarding
+- Digital bypass
+- Linear wet/dry mixing
+- State reset
+- Exact dry signal preservation
+- In-place stereo processing
+
+The default engine remains None.
+
+The default startup configuration therefore
+preserves the original passthrough behavior.
+
+At zero wet mix, the engine continues
+advancing its internal processing state.
+
+At enabled bypass, the processor returns
+the original input without active effect
+processing.
+
+Updated the native CMake build to compile
+the portable DSP implementation into a
+static library.
+
+Updated the embedded Makefile to compile
+the same portable DSP source files.
+
+Verified native build and CTest execution.
+
+All six existing passthrough regression
+signals retained exact sample equality.
+
+### LOG-0037 - Automated DSP Verification
+
+Expanded SignalProcessor integration tests.
+
+Verified behavior includes:
+
+- Initialization and reinitialization
+- Parameter bounds
+- Engine selection
+- Wet/dry mixing
+- Digital bypass
+- State advancement during dry mixing
+- State reset
+- Stereo isolation
+- In-place processing
+- Block boundary independence
+- Nonfinite input handling
+
+Integrated three native CTest targets:
+
+- dsp_signal_processor
+- dsp_crush_quantizer
+- dsp_crush_sample_hold
+
+Final assertion counts following extended
+hold range implementation:
+
+| Suite | Assertions passed |
+|-------|-------------------|
+| Quantization | 44/44 |
+| Sample-and-hold | 23/23 |
+| SignalProcessor | 46/46 |
+| Total | 113/113 |
+
+All three native test suites passed.
+
+The tests establish portable DSP behavior
+on the desktop development platform.
+
+Embedded execution remains unverified.
+
+### LOG-0038 - Native Renderer CLI
+
+Extended:
+
+laboratory/dsp/corrupt_render.cpp
+
+Implemented command-line engine configuration.
+
+Final supported options:
+
+| Option | Accepted values |
+|--------|-----------------|
+| --engine | none or crush |
+| --bits | 2 through 16 |
+| --hold | 1 through 256 |
+| --mix | 0.0 through 1.0 |
+| --bypass | Flag |
+| --help | Flag |
+
+Implemented strict numeric parsing and
+parameter range validation.
+
+Invalid arguments are rejected before
+audio processing begins.
+
+The default renderer configuration
+remains transparent passthrough.
+
+The renderer continues to require stereo
+48000 Hz WAV input.
+
+Output remains stereo 32-bit floating-point
+WAV at 48000 Hz.
+
+Existing output files are not overwritten.
+
+Verified fourteen negative CLI test cases.
+
+All fourteen returned exit status 1
+with the expected argument diagnostics.
+
+Partial output cleanup following a
+processing failure remains unimplemented.
+
+### LOG-0039 - Initial CRUSH Audio Rendering
+
+Rendered five CRUSH configurations using
+the generated 170 BPM synthetic breakbeat.
+
+| Preset | Bits | Hold | Mix |
+|--------|------|------|-----|
+| SAMPLER | 12 | 2 | 1.00 |
+| RUST | 8 | 4 | 0.75 |
+| INDUSTRIAL | 6 | 12 | 1.00 |
+| SYSTEM ROT | 4 | 24 | 1.00 |
+| TOTAL CORRUPTION | 2 | 64 | 1.00 |
+
+Each render preserved:
+
+- Sample rate: 48000 Hz
+- Channels: 2
+- Frames: 542118
+- Duration: 11.294125 seconds
+
+Total processed samples across five
+configurations: 5421180.
+
+Measured residual RMS levels:
+
+| Preset | Residual RMS |
+|--------|--------------|
+| SAMPLER | -31.2899 dBFS |
+| RUST | -32.0952 dBFS |
+| INDUSTRIAL | -28.5220 dBFS |
+| SYSTEM ROT | -26.8087 dBFS |
+| TOTAL CORRUPTION | -22.0648 dBFS |
+
+All five configurations produced intentional
+numerical differences from the reference.
+
+No full-scale samples were observed in
+these initial synthetic breakbeat renders.
+
+Residual amplitude does not independently
+establish perceived distortion severity.
+
+### LOG-0040 - Subjective CRUSH Auditioning
+
+Performed subjective listening evaluation
+of the five initial CRUSH configurations.
+
+Recorded engineering ratings:
+
+| Preset | Rating |
+|--------|--------|
+| SAMPLER | 2/5 |
+| RUST | 2/5 |
+| INDUSTRIAL | 4/5 |
+| SYSTEM ROT | 5/5 |
+| TOTAL CORRUPTION | 4/5 |
+
+Observed subjective characteristics:
+
+SAMPLER:
+Relatively subtle degradation with an
+apparent delay-like characteristic on
+some hi-hat sounds.
+
+RUST:
+Subtle degradation with a perceived
+high-pass-like tonal characteristic.
+
+INDUSTRIAL:
+Relatively preserved kick drum character
+with more aggressive degradation of
+other percussion elements.
+
+SYSTEM ROT:
+Pronounced vintage handheld video game
+and chiptune-like sonic characteristics.
+
+TOTAL CORRUPTION:
+Short, fragmented and staccato rhythmic
+characteristics.
+
+The more aggressive configurations
+received higher subjective ratings.
+
+These observations represent individual
+engineering preferences, not controlled
+psychoacoustic measurements.
+
+No physical control response curves
+were finalized.
+
+### LOG-0041 - Real-World Audio Experiments
+
+Introduced a vinyl-derived drum break
+identified as NANA.
+
+Original recording characteristics:
+
+- Sample rate: 44100 Hz
+- Channels: 2
+- Format: Signed 16-bit PCM
+
+Converted the recording using FFmpeg to
+the native laboratory audio format.
+
+Converted reference characteristics:
+
+- Sample rate: 48000 Hz
+- Channels: 2
+- Format: Float32 WAV
+- Frames: 301558
+- Duration: 6.282458 seconds
+- Peak: approximately -0.32 dBFS
+- Combined RMS: approximately -13.48 dBFS
+
+Initial CRUSH auditioning produced less
+pronounced perceived degradation than
+the synthetic reference material.
+
+Investigated input-level sensitivity
+using attenuation of 6 dB and 12 dB.
+
+Additional experiments evaluated
+post-processing makeup gain.
+
+Measured SYSTEM ROT results:
+
+| Configuration | RMS dBFS | Zero samples |
+|---------------|----------|--------------|
+| Reference | -13.4798 | 0.00% |
+| Unattenuated CRUSH | -13.4019 | 55.88% |
+| Input attenuated 6 dB | -19.2670 | 72.46% |
+| Input attenuated 12 dB | -24.9566 | 85.16% |
+| 6 dB compensated | -13.2670 | 72.46% |
+| 12 dB compensated | -12.9566 | 85.16% |
+
+Input attenuation increased the perceived
+degradation during initial auditioning.
+
+Makeup gain compensation did not produce
+the desired subjective improvement.
+
+The proposed SIGNAL STARVE parameter
+and automatic makeup gain were deferred.
+
+The observed subjective results were
+not fully explained by the available
+amplitude measurements.
+
+Additional auditioning isolated bit-depth
+reduction and sample-rate degradation.
+
+Both processing mechanisms produced
+recognizable digital distortion.
+
+### LOG-0042 - Extended Sample Hold Range
+
+Developed an independent Python prototype
+to evaluate extended sample hold lengths.
+
+Experimental configurations:
+
+- Bit depths: 4 and 8 bits
+- Hold lengths: 64, 128 and 256 frames
+- Wet mix: 100 percent
+
+Subjective auditioning identified
+additional scratchy digital artifacts
+and noticeable tonal changes.
+
+Expanded the native CRUSH maximum hold
+length from 64 to 256 frames.
+
+Final supported range:
+
+1 through 256 frames.
+
+Minimum effective sample rate:
+
+187.5 Hz at a nominal 48000 Hz rate.
+
+Updated native DSP tests and renderer
+argument validation to use the expanded
+engine parameter limits.
+
+Verified timing and block independence
+across all 256 supported hold lengths.
+
+Sample-and-hold timing verification
+exercised 262400 frames.
+
+Final sample-and-hold test result:
+
+23/23 assertions passed.
+
+Final SignalProcessor integration result:
+
+46/46 assertions passed.
+
+Final combined DSP result:
+
+113/113 assertions passed.
+
+Repeated the complete desktop regression
+suite following the range expansion.
+
+- CTest: 3/3 passed
+- Audio regression: 6/6 passed
+- Samples verified: 3964236
+- Maximum absolute error: 0.0
+- RMS error: 0.0
+- Execution duration: 13.772 seconds
+- Exit status: 0
+
+### LOG-0043 - Python and C++ Equivalence
+
+Rendered all six extended CRUSH
+configurations using the native C++
+audio renderer.
+
+Compared native output against the
+independent Python experimental output.
+
+| Bits | Hold | Effective rate | Result |
+|------|------|----------------|--------|
+| 4 | 64 | 750 Hz | PASS |
+| 4 | 128 | 375 Hz | PASS |
+| 4 | 256 | 187.5 Hz | PASS |
+| 8 | 64 | 750 Hz | PASS |
+| 8 | 128 | 375 Hz | PASS |
+| 8 | 256 | 187.5 Hz | PASS |
+
+Each comparison verified 603116
+individual audio samples.
+
+Total samples compared: 3618696.
+
+All six configurations passed exact
+numerical sample equality.
+
+Maximum absolute error: 0.0.
+
+RMS error: 0.0.
+
+Generated JSON and PNG comparison
+reports under:
+
+build/validation/crush_extended/reports/
+
+Native rendering realtime factors ranged
+from approximately 181.17x to 189.80x.
+
+These measurements include desktop
+file processing overhead.
+
+They do not establish embedded
+realtime performance.
+
+Some 4-bit renders reached negative
+digital full scale.
+
+Physical codec headroom remains
+unverified.
+
+### LOG-0044 - Digital Transparency Verification
+
+Verified digital transparency with
+CRUSH configured for maximum supported
+bit-depth and sample-rate degradation.
+
+Test configuration:
+
+- Engine: CRUSH
+- Bit depth: 2
+- Hold length: 256
+
+Tested two independent configurations:
+
+1. Enabled bypass with full wet mix.
+2. Disabled bypass with zero wet mix.
+
+Both configurations preserved the
+original NANA reference recording.
+
+| Configuration | Samples | Result |
+|---------------|---------|--------|
+| Digital bypass | 603116 | PASS |
+| Zero wet mix | 603116 | PASS |
+| Total | 1206232 | PASS |
+
+Both comparisons established exact
+numerical sample equality.
+
+Maximum absolute error: 0.0.
+
+RMS error: 0.0.
+
+Both analysis executions returned
+exit status 0.
+
+Generated reports under:
+
+build/validation/transparency/reports/
+
+Final exact audio comparison totals:
+
+| Validation group | Samples |
+|------------------|---------|
+| Passthrough regression | 3964236 |
+| Python/C++ equivalence | 3618696 |
+| Digital transparency | 1206232 |
+| Total | 8789164 |
+
+The total represents comparison
+operations and includes repeated
+source material.
+
+Digital bypass does not constitute
+physical analog bypass.
+
+### LOG-0045 - CRUSH Embedded Compilation
+
+Performed a clean embedded firmware build
+with the integrated portable CRUSH engine.
+
+Build exit status: 0.
+
+Verified ARM Cortex-M7 compilation
+and successful firmware linking.
+
+Verified generation of:
+
+- CORRUPT_01.elf
+- CORRUPT_01.bin
+- CORRUPT_01.hex
+- CORRUPT_01.map
+
+Verified linked CRUSH and SignalProcessor
+processing symbols.
+
+All nine observed compiler and linker
+warnings matched the existing baseline.
+
+No new warning categories were introduced.
+
+Embedded memory comparison:
+
+| Resource | Previous | CRUSH |
+|----------|----------|-------|
+| ELF text | 72252 B | 73076 B |
+| ELF data | 1608 B | 1608 B |
+| ELF BSS | 28012 B | 28060 B |
+| FLASH | 73860 B | 74684 B |
+| SRAM | 12520 B | 12568 B |
+| RAM_D2 | 16 KiB | 16 KiB |
+
+Additional internal flash usage:
+
+824 bytes.
+
+Additional SRAM usage:
+
+48 bytes.
+
+Internal flash utilization: 56.98 percent.
+
+Remaining internal flash: 56388 bytes.
+
+External SDRAM and QSPI flash remain unused.
+
+Linker garbage collection removes
+currently unused functions.
+
+Final physical control integration may
+increase firmware resource requirements.
+
+Observed ELF SHA-256:
+
+6446420bc7a52f9b94240d4e14d651a0f2bda9a43b2fb0b5f7329af2035737df
+
+Observed BIN SHA-256:
+
+b2561b9450305f5690c87797bcb087722fa06198303045e027017a1886906371
+
+These checksums identify the observed
+development artifacts.
+
+Reproducible firmware generation
+has not yet been established.
+
+Physical firmware execution and
+embedded audio performance remain
+unverified.
+
+### LOG-0046 - CRUSH Development Closeout
+
+Completed CRUSH_001 algorithm design,
+implementation, desktop verification,
+subjective auditioning and embedded
+compilation.
+
+Final development acceptance results:
+
+| Validation | Result |
+|------------|--------|
+| Native DSP assertions | 113/113 |
+| Native CTest targets | 3/3 |
+| Invalid CLI arguments | 14/14 |
+| Desktop audio regression | 6/6 |
+| Python/C++ equivalence | 6/6 |
+| Digital transparency | 2/2 |
+| Embedded compilation | PASS |
+
+Total exact audio sample comparisons
+across final validation groups:
+
+8789164.
+
+Detected numerical discrepancies: 0.
+
+Verified all nine recursive Git submodules
+remain at their established pinned revisions.
+
+Verified clean dependency working trees.
+
+Created the dedicated engine specification:
+
+docs/CRUSH_ENGINE.md
+
+Updated the project README to document
+the implemented engine, native renderer
+options, verification results and
+embedded memory baseline.
+
+Intended development release:
+
+- Project baseline: v0.0.4-dev
+- Firmware version: 0.0.2-dev
+- Hardware revision: REV_00
+
+The firmware version is a documentation
+identifier and is not embedded in the
+compiled firmware.
+
+The CMake project version has not been
+synchronized with the release identifier.
+
+CRUSH development limitations include:
+
+- No physical hardware execution
+- No embedded realtime measurements
+- No analog audio calibration
+- No physical parameter controls
+- No parameter smoothing
+- No concurrent parameter update protection
+- No physical analog bypass
+- No MUTATE integration
+- No persistent preset storage
+
+Effect-specific audio equivalence tests
+are not yet integrated into the automated
+desktop regression script.
+
+The firmware continues to initialize
+in transparent passthrough mode.
+
+M00.8 engineering deliverables are
+complete pending final documentation
+verification and repository release.
+
+Final repository staging, commit,
+annotated tag and remote synchronization
+constitute milestone closeout.
+
+Completion of M00.8 establishes the
+initial pre-hardware development baseline.
+
+Subsequent hardware development remains
+dependent on Daisy Seed3 availability.
+
+Further milestones will address firmware
+deployment, recovery, stereo audio
+verification, physical controls and
+additional signal destruction engines.

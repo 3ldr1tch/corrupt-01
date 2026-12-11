@@ -1,6 +1,6 @@
 # CORRUPT_01 Known Issues
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Issue Register
 
@@ -19,11 +19,16 @@ Last updated: 2026-12-10
 | ARCH-001 | Internal flash capacity | Review |
 | TEST-001 | Limited DSP test coverage | Mitigated |
 | TEST-002 | Regression build freshness | Review |
+| TEST-003 | Automated effect-specific audio regression | Open |
+| DSP-001 | Parameter smoothing and transition artifacts | Open |
+| DSP-002 | Concurrent parameter update safety | Open |
+| DSP-003 | Input-level sensitivity and output headroom | Review |
 | LAB-001 | Audio measurement limitations | Review |
 | LAB-002 | Desktop environment reproducibility | Review |
 | LAB-003 | Physical audio interface validation | Pending |
 | LAB-004 | Engineering session backup and reproducibility | Review |
 | LAB-005 | Audio application and runtime validation | Review |
+| LAB-006 | Renderer output failure handling | Review |
 | LIC-001 | Project and dependency licensing | Pending |
 
 ## BUILD-001 - GCC 16 Compatibility
@@ -561,3 +566,490 @@ obligations before releasing firmware binaries.
 
 Do not assume that inclusion of a dependency
 grants unrestricted redistribution rights.
+
+
+---
+
+## M00.8 - CRUSH Development Issue Updates
+
+Recorded: 2026-12-11
+
+Project baseline: v0.0.4-dev
+
+The following supplemental findings update
+existing issue records without removing
+historical engineering observations.
+
+### HW-001 - CRUSH Hardware Validation Update
+
+The integrated CRUSH firmware compiles
+and links successfully for ARM Cortex-M7.
+
+Physical execution remains unverified.
+
+Additional CRUSH-specific validation:
+
+- Embedded quantization correctness
+- Embedded sample-and-hold timing
+- Native and embedded numerical equivalence
+- Stereo channel isolation
+- Audio callback execution time
+- Worst-case DSP processing load
+- Sustained realtime audio stability
+- Parameter adjustment during processing
+- Engine selection during processing
+- Digital bypass transitions
+- Wet/dry adjustment during processing
+- Analog input-level sensitivity
+- Physical codec output headroom
+- Audible transition artifacts
+
+The current firmware initializes with
+EngineType::None selected.
+
+Physical engine selection and parameter
+controls remain unimplemented.
+
+Successful compilation and linked DSP
+symbols do not establish functional
+embedded effect processing.
+
+Resolve during physical hardware bring-up
+and subsequent control integration.
+
+Status: Pending.
+
+### ARCH-001 - CRUSH Memory Utilization Update
+
+Verified embedded firmware memory usage:
+
+| Resource | Previous | Current | Change |
+|----------|----------|---------|--------|
+| Internal flash | 73860 B | 74684 B | +824 B |
+| SRAM | 12520 B | 12568 B | +48 B |
+| RAM_D2 | 16 KiB | 16 KiB | 0 B |
+
+Current internal flash capacity:
+
+131072 bytes.
+
+Current internal flash utilization:
+
+56.98 percent.
+
+Remaining internal flash capacity:
+
+56388 bytes.
+
+External SDRAM and QSPI flash remain unused.
+
+The current firmware does not invoke all
+available engine configuration functions.
+
+Linker garbage collection removes unused
+functions from the executable.
+
+Consequently, the observed memory increase
+does not represent the complete eventual
+cost of CRUSH hardware integration.
+
+Additional engines, control interfaces,
+buffer-based algorithms and persistent
+storage may increase memory requirements.
+
+Continue monitoring memory utilization
+at each development baseline.
+
+Status: Review.
+
+### TEST-001 - Expanded DSP Coverage Update
+
+CRUSH development introduced three native
+automated DSP test suites.
+
+| Test suite | Assertions passed |
+|------------|-------------------|
+| Quantization | 44/44 |
+| Sample-and-hold | 23/23 |
+| SignalProcessor integration | 46/46 |
+| Total | 113/113 |
+
+Verified native CTest result: 3/3 passed.
+
+Expanded verification includes:
+
+- Non-default sample rate initialization
+- Parameter boundary conditions
+- Invalid parameter handling
+- Quantization rounding
+- Quantization saturation
+- Quantization monotonicity
+- Nonfinite input handling
+- Stereo channel isolation
+- Sample-and-hold timing
+- All 256 supported hold lengths
+- Block boundary independence
+- In-place processing
+- Engine selection
+- Engine state reset
+- Wet/dry mixing
+- Digital bypass
+- Dry mix state advancement
+- Processor reinitialization
+
+Additional desktop verification:
+
+| Validation | Result |
+|------------|--------|
+| Invalid CLI arguments | 14/14 |
+| Passthrough regression | 6/6 |
+| Python/C++ equivalence | 6/6 |
+| Digital transparency | 2/2 |
+
+Total exact audio sample comparisons
+across final validation groups:
+
+8789164.
+
+Maximum absolute error: 0.0.
+
+RMS error: 0.0.
+
+Remaining verification requirements:
+
+- Extended-duration DSP stress testing
+- Randomized parameter testing
+- Additional variable block sizes
+- Parameter transition behavior
+- Concurrent parameter updates
+- Automated effect-specific audio regression
+- Embedded numerical equivalence
+- Embedded realtime performance
+- Physical audio fidelity
+
+Existing native test coverage is
+substantially expanded but does not
+establish complete DSP correctness
+under all operating conditions.
+
+Status: Mitigated.
+
+### BUILD-008 - CRUSH Artifact Identification Update
+
+Recorded both ELF and raw BIN checksums
+for the integrated CRUSH firmware.
+
+ELF SHA-256:
+
+6446420bc7a52f9b94240d4e14d651a0f2bda9a43b2fb0b5f7329af2035737df
+
+BIN SHA-256:
+
+b2561b9450305f5690c87797bcb087722fa06198303045e027017a1886906371
+
+These checksums identify the observed
+development artifacts.
+
+The current firmware contains substantive
+source changes relative to the previous
+passthrough baseline.
+
+Checksum differences between these
+development baselines are therefore
+expected.
+
+No repeated identical-source CRUSH build
+comparison has been completed.
+
+The previously observed reproducibility
+issue remains unresolved.
+
+Status: Review.
+
+---
+
+## TEST-003 - Automated Effect-Specific Audio Regression
+
+Status: Open.
+
+The automated desktop regression script
+currently verifies native CTest execution
+and six transparent passthrough recordings.
+
+CRUSH-specific audio equivalence tests
+were performed separately.
+
+Verified independent Python and native
+C++ output equivalence for:
+
+- 4-bit quantization with hold lengths
+  of 64, 128 and 256 frames.
+- 8-bit quantization with hold lengths
+  of 64, 128 and 256 frames.
+
+All six configurations passed exact
+numerical sample comparison.
+
+Digital bypass and zero wet mix were
+also verified separately using maximum
+supported degradation settings.
+
+The effect-specific audio verification
+procedures are not currently integrated
+into scripts/test_desktop_lab.py.
+
+The real-world NANA source recording
+is maintained locally and is not a
+version-controlled test fixture.
+
+Future improvements:
+
+- Retain an independent Python reference
+  implementation in the repository.
+- Generate deterministic effect-specific
+  reference audio fixtures.
+- Automate Python/C++ comparisons.
+- Automate bypass transparency tests.
+- Automate zero wet mix transparency tests.
+- Automate negative renderer CLI tests.
+- Consolidate effect-specific reports.
+- Record source and executable revisions.
+- Integrate tests into future CI workflows.
+
+Avoid requiring copyrighted or externally
+sourced recordings for automated regression.
+
+The existing desktop regression suite
+must remain operational while expanding
+effect-specific coverage.
+
+This issue does not block the initial
+CRUSH development release.
+
+## DSP-001 - Parameter Smoothing and Transition Artifacts
+
+Status: Open.
+
+CRUSH parameters are currently applied
+without temporal smoothing.
+
+Changes to bit depth or hold length
+reset the engine sample-and-hold state.
+
+Engine selection and bypass transitions
+also reset processing state.
+
+Wet/dry mix changes are applied directly.
+
+Potential audible consequences:
+
+- Abrupt waveform discontinuities
+- Clicks during parameter adjustment
+- Pops during bypass transitions
+- Zipper noise during control movement
+- Unexpected sample capture timing
+- Abrupt changes in perceived amplitude
+
+These effects have not been systematically
+measured or auditioned during continuous
+parameter adjustment.
+
+Some discontinuities may be desirable
+within an experimental signal destruction
+instrument.
+
+Uncontrolled transition artifacts should
+be distinguished from intentional sonic
+behavior.
+
+Future investigation:
+
+- ADC input filtering
+- Parameter hysteresis
+- Wet/dry gain smoothing
+- Short transition crossfades
+- Engine switching behavior
+- Bypass switching behavior
+- Sample capture boundary updates
+- Parameter response curves
+- Interaction with future MUTATE behavior
+
+Bit depth and hold length are discrete
+parameters and require different treatment
+from continuous gain controls.
+
+Do not introduce smoothing that eliminates
+the intended CRUSH sonic characteristics.
+
+Resolve during physical control integration
+and realtime auditioning.
+
+## DSP-002 - Concurrent Parameter Update Safety
+
+Status: Open.
+
+The portable DSP implementation currently
+assumes serialized parameter updates and
+audio processing.
+
+Parameter setters may modify engine state
+that is also accessed during processing.
+
+No synchronization mechanism is currently
+implemented for concurrent access.
+
+The native offline renderer configures
+parameters before audio processing begins.
+
+The embedded firmware does not yet expose
+physical parameter adjustment.
+
+Future ADC, GPIO, MIDI and MUTATE
+integration may introduce concurrent
+control and audio processing contexts.
+
+Unsynchronized access may result in:
+
+- C++ data races
+- Inconsistent parameter state
+- Unexpected engine resets
+- Invalid intermediate processing state
+- Unpredictable audio behavior
+
+Future implementation requirements:
+
+- Define ownership of DSP processing state.
+- Separate control acquisition from DSP state.
+- Transfer parameter updates safely.
+- Apply coherent updates at defined boundaries.
+- Avoid blocking operations in audio callbacks.
+- Avoid dynamic allocation in audio callbacks.
+- Verify behavior under rapid parameter changes.
+
+Potential approaches include lock-free
+parameter transfer, bounded command queues
+or audio-thread-owned parameter snapshots.
+
+The final synchronization architecture
+has not been selected.
+
+Do not introduce blocking mutex acquisition
+into the realtime audio processing path.
+
+Resolve before enabling asynchronous
+physical parameter control.
+
+## DSP-003 - Input-Level Sensitivity and Output Headroom
+
+Status: Review.
+
+CRUSH uses signed uniform quantization
+with normalized input saturation.
+
+Quantization behavior is dependent on
+input signal amplitude.
+
+Real-world audio auditioning demonstrated
+that high-amplitude drum recordings may
+produce less pronounced perceived
+degradation than quieter synthetic
+reference material.
+
+Input attenuation increased the perceived
+degradation during initial experiments.
+
+Automatic makeup gain did not produce
+the desired subjective improvement.
+
+The proposed SIGNAL STARVE parameter
+remains deferred.
+
+Signed quantization has asymmetric
+positive and negative output limits.
+
+At low bit depths this may contribute
+to signal-dependent DC offset.
+
+Some real-world 4-bit and 2-bit renders
+reached digital full scale.
+
+No physical codec headroom measurements
+have been performed.
+
+Potential investigation areas:
+
+- Analog input gain staging
+- Normalized DSP input levels
+- Quantization threshold behavior
+- Output peak and true-peak measurements
+- Signal-dependent DC offset
+- Perceived loudness differences
+- Optional input attenuation
+- Optional output gain compensation
+- Output protection strategies
+- Interaction with future OVERLOAD processing
+
+Digital full-scale samples do not
+independently establish analog clipping.
+
+Physical analog gain and voltage
+compatibility must be verified before
+connecting external equipment.
+
+The final gain architecture should
+preserve aggressive signal destruction
+without introducing unintended hardware
+overload.
+
+No automatic gain normalization,
+DC blocking or output limiting has
+been added to CRUSH.
+
+## LAB-006 - Renderer Output Failure Handling
+
+Status: Review.
+
+The native audio renderer validates
+arguments before processing and refuses
+existing output files.
+
+Input and output audio operations are
+checked for errors.
+
+However, an interrupted or failed render
+may leave a partial output file.
+
+The renderer does not currently remove
+incomplete output artifacts automatically.
+
+A subsequent render using the same output
+path may fail because the partial file
+already exists.
+
+The output existence check and subsequent
+file creation are not an atomic operation.
+
+Concurrent renderer processes targeting
+the same output path may therefore
+encounter a race condition.
+
+Future improvements:
+
+- Write output to a temporary file.
+- Verify complete frame count.
+- Verify successful output finalization.
+- Publish completed output atomically.
+- Preserve existing output files.
+- Clean up incomplete temporary artifacts.
+- Test simulated write failures.
+- Test interrupted rendering.
+- Test concurrent output creation.
+
+The renderer is currently intended for
+single-user local engineering workflows.
+
+This issue does not affect verified
+successful render results.
+
+It does not block the initial CRUSH
+development release.

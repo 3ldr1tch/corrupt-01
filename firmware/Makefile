@@ -7,6 +7,10 @@ TARGET = CORRUPT_01
 # Application sources
 CPP_SOURCES = src/main.cpp
 
+# Portable DSP implementation
+CPP_SOURCES += ../dsp/src/SignalProcessor.cpp
+CPP_SOURCES += ../dsp/src/engines/CrushEngine.cpp
+
 # Portable DSP headers
 C_INCLUDES += -I../dsp/include
 

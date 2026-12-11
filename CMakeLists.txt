@@ -45,20 +45,26 @@ function(corrupt_enable_warnings target)
 endfunction()
 
 # Portable DSP core
-# Currently header-only.
-add_library(corrupt_dsp INTERFACE)
+add_library(
+    corrupt_dsp
+    STATIC
+        dsp/src/SignalProcessor.cpp
+        dsp/src/engines/CrushEngine.cpp
+)
 
 target_include_directories(
     corrupt_dsp
-    INTERFACE
+    PUBLIC
         "${PROJECT_SOURCE_DIR}/dsp/include"
 )
 
 target_compile_features(
     corrupt_dsp
-    INTERFACE
+    PUBLIC
         cxx_std_17
 )
+
+corrupt_enable_warnings(corrupt_dsp)
 
 # Native offline audio renderer
 add_executable(
@@ -88,7 +94,7 @@ if(BUILD_TESTING)
     target_link_libraries(
         test_signal_processor
         PRIVATE
-            corrupt_dsp
+        corrupt_dsp
     )
 
     corrupt_enable_warnings(test_signal_processor)
@@ -96,6 +102,42 @@ if(BUILD_TESTING)
     add_test(
         NAME dsp_signal_processor
         COMMAND test_signal_processor
+    )
+
+    add_executable(
+        test_crush_engine
+        tests/test_crush_engine.cpp
+    )
+
+    target_link_libraries(
+        test_crush_engine
+        PRIVATE
+        corrupt_dsp
+    )
+
+    corrupt_enable_warnings(test_crush_engine)
+
+    add_test(
+        NAME dsp_crush_quantizer
+        COMMAND test_crush_engine
+    )
+
+    add_executable(
+        test_crush_hold
+        tests/test_crush_hold.cpp
+    )
+
+    target_link_libraries(
+        test_crush_hold
+        PRIVATE
+        corrupt_dsp
+    )
+
+    corrupt_enable_warnings(test_crush_hold)
+
+    add_test(
+        NAME dsp_crush_sample_hold
+        COMMAND test_crush_hold
     )
 
 endif()

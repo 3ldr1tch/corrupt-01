@@ -1,3 +1,4 @@
+
 # CORRUPT_01
 
 **PROGRAMMABLE SIGNAL DESTRUCTION ENGINE**
@@ -17,12 +18,13 @@ sound design, and DIY electronics.
 
 ## Development Status
 
-- **Project baseline**: v0.0.3-dev
+- **Project baseline**: v0.0.4-dev
 - Hardware revision: REV_00
-- Firmware version: 0.0.1-dev
+- Firmware version: 0.0.2-dev
 - Development phase: M00 - Pre-hardware development
 - Target platform: Daisy Seed3
 - Project status: Experimental prototype
+- First implemented engine: CRUSH_001
 
 ### Current Capabilities
 
@@ -30,16 +32,27 @@ sound design, and DIY electronics.
 - Automated SDK dependency builds
 - Pinned upstream dependencies
 - Portable C++17 DSP core
-- Initial stereo passthrough firmware
+- Stereo digital passthrough
+- CRUSH signal destruction engine
+- Adjustable 2-bit to 16-bit quantization
+- Adjustable sample-and-hold degradation
+- Effective sample rates from 187.5 Hz to 48000 Hz
+- Independent stereo sample values
+- Shared stereo sample capture timing
+- Linear wet/dry mixing
+- Transparent digital bypass
+- Engine selection and state management
 - Native Linux CMake/Ninja build environment
 - Automated CTest verification
 - Isolated Python DSP laboratory
 - Synthetic reference audio generation
 - Native stereo WAV processing
+- Command-line engine parameter configuration
 - Waveform and spectral analysis
 - Audio residual and amplitude measurements
 - PNG and JSON engineering reports
 - Automated end-to-end audio regression testing
+- Python/C++ numerical equivalence verification
 - Engineering documentation and issue tracking
 - PipeWire/JACK audio engineering environment
 - Multichannel USB audio interface integration
@@ -48,9 +61,14 @@ sound design, and DIY electronics.
 - Stereo polarity cancellation testing
 - Experimental DSP prototyping environment
 
+CRUSH has completed desktop DSP validation
+and embedded firmware compilation.
+
 Physical hardware validation remains pending.
 
-Signal destruction engines are not yet implemented.
+The embedded firmware initializes in transparent
+passthrough mode. Physical engine selection
+and parameter controls are not yet implemented.
 
 ## Design Objectives
 
@@ -62,18 +80,57 @@ Signal destruction engines are not yet implemented.
 - No mandatory cloud services or accounts
 - Reproducible development and build workflows
 
-## Planned Signal Engines
+## Signal Engines
 
-| Engine | Function |
-|--------|----------|
-| CRUSH | Bit-depth and sample-rate degradation |
-| OVERLOAD | Clipping, saturation and waveshaping |
-| STUTTER | Rhythmic buffer retriggering |
-| SHRED | Buffer slicing and rearrangement |
-| MUTATE | Controlled parameter mutation |
+| Engine | Function | Status |
+|--------|----------|--------|
+| CRUSH | Bit-depth and sample-rate degradation | Desktop validated |
+| OVERLOAD | Clipping, saturation and waveshaping | Planned |
+| STUTTER | Rhythmic buffer retriggering | Planned |
+| SHRED | Buffer slicing and rearrangement | Planned |
+| MUTATE | Controlled parameter mutation | Planned |
 
 Additional processing engines may be introduced
 as development progresses.
+
+### CRUSH_001
+
+CRUSH combines signed uniform quantization
+with stereo sample-and-hold processing.
+
+| Parameter | Range |
+|-----------|-------|
+| Bit depth | 2-16 bits |
+| Hold length | 1-256 frames |
+| Effective sample rate | 187.5-48000 Hz |
+| Wet mix | 0-100 percent |
+| Bypass | Enabled or disabled |
+
+Aliasing, quantization distortion and spectral
+images are intentional sonic characteristics.
+
+The physical audio sample rate remains
+48000 Hz during processing.
+
+Proposed physical control assignments:
+
+| Control | Function |
+|---------|----------|
+| PARAM A | Bit depth |
+| PARAM B | Hold length |
+| RATE | Reserved |
+| MIX | Wet/dry balance |
+| CRUSH | Engine selection |
+| BYPASS | Digital bypass |
+| MUTATE | Future parameter mutation |
+
+Physical control mapping and parameter
+response curves remain subject to
+hardware validation.
+
+See [CRUSH Engine Specification](docs/CRUSH_ENGINE.md)
+for algorithm details, auditioning results,
+validation procedures and known limitations.
 
 ## Prototype Specifications
 
@@ -102,13 +159,27 @@ deployment to the Daisy platform.
 The same DSP implementation is compiled for native
 Linux and embedded ARM targets.
 
+The SignalProcessor integration layer manages:
+
+- Engine selection
+- Engine initialization
+- Engine state reset
+- Digital bypass
+- Wet/dry mixing
+- Engine parameter configuration
+- Stereo block processing
+
+Individual signal destruction algorithms are
+implemented as independent DSP engine classes.
+
 Current embedded configuration:
 
 - Sample rate: 48000 Hz
 - Channels: 2
 - Audio block size: 48 frames
 - Nominal callback interval: 1 ms
-- Processing mode: Transparent passthrough
+- Startup processing mode: Transparent passthrough
+- Compiled processing engine: CRUSH
 
 The callback interval does not represent measured
 end-to-end audio latency.
@@ -127,7 +198,13 @@ corrupt-01/
 │   └── Makefile
 ├── dsp/
 │   ├── include/
+│   │   ├── SignalProcessor.h
+│   │   └── engines/
+│   │       └── CrushEngine.h
 │   └── src/
+│       ├── SignalProcessor.cpp
+│       └── engines/
+│           └── CrushEngine.cpp
 ├── hardware/
 │   ├── schematics/
 │   ├── pcb/
@@ -143,7 +220,14 @@ corrupt-01/
 ├── lib/
 ├── scripts/
 ├── tests/
+│   ├── test_signal_processor.cpp
+│   ├── test_crush_engine.cpp
+│   └── test_crush_hold.cpp
 └── docs/
+    ├── AUDIO_LAB.md
+    ├── CRUSH_ENGINE.md
+    ├── ENGINEERING_LOG.md
+    └── KNOWN_ISSUES.md
 ```
 
 ## Dependencies
@@ -179,12 +263,12 @@ virtual environment.
 
 Direct dependencies are recorded in:
 
-    laboratory/requirements.txt
+laboratory/requirements.txt
 
 The complete installed Python dependency snapshot
 is recorded in:
 
-    laboratory/requirements-lock.txt
+laboratory/requirements-lock.txt
 
 The snapshot pins package versions but does not
 provide cryptographic package hash verification.
@@ -266,7 +350,7 @@ For an incremental dependency build:
 
 Dependency build logs are available under:
 
-    build/logs/
+build/logs/
 
 ### Build Embedded Firmware
 
@@ -291,6 +375,33 @@ The firmware currently targets internal flash.
 
 Physical flashing and execution procedures will be
 documented following hardware validation.
+
+### Embedded Memory Baseline
+
+| Resource | Used | Capacity |
+|----------|------|----------|
+| Internal flash | 74684 B | 128 KiB |
+| SRAM | 12568 B | 512 KiB |
+| RAM_D2 | 16 KiB | 288 KiB |
+| DTCMRAM | 0 B | 128 KiB |
+| ITCMRAM | 0 B | 64 KiB |
+| SDRAM | 0 B | 64 MiB |
+| QSPI flash | 0 B | 8 MiB |
+
+Internal flash utilization: 56.98 percent.
+
+Remaining internal flash: 56388 bytes.
+
+Compared with the original passthrough firmware,
+the CRUSH build adds 824 bytes of internal flash
+usage and 48 bytes of SRAM usage.
+
+Unused functions may be removed by linker
+garbage collection.
+
+These measurements do not establish final
+resource requirements or embedded runtime
+performance.
 
 ### Initialize Python Laboratory
 
@@ -319,7 +430,14 @@ cmake --build build/native
 Generated native executables:
 
 - build/native/test_signal_processor
+- build/native/test_crush_engine
+- build/native/test_crush_hold
 - build/native/corrupt-render
+
+The portable DSP implementation is compiled
+into the native static library:
+
+build/native/libcorrupt_dsp.a
 
 ### Run Native DSP Tests
 
@@ -331,17 +449,20 @@ Direct execution:
 
 ```bash
 ./build/native/test_signal_processor
+./build/native/test_crush_engine
+./build/native/test_crush_hold
 ```
 
-Expected results:
+Verified assertion counts:
 
-```text
-[PASS] Sample rate initialization
-[PASS] Left channel passthrough
-[PASS] Right channel passthrough
+| Test suite | Passed |
+|------------|--------|
+| SignalProcessor integration | 46/46 |
+| CRUSH quantization | 44/44 |
+| CRUSH sample-and-hold | 23/23 |
+| Total | 113/113 |
 
-All DSP tests passed.
-```
+Expected CTest result: 3/3 tests passed.
 
 ## Desktop DSP Laboratory
 
@@ -366,7 +487,7 @@ Generated reference audio uses stereo 48 kHz
 
 Generated files are stored under:
 
-    laboratory/test_signals/generated/
+laboratory/test_signals/generated/
 
 Reference signals are intended for engineering
 measurements. Use conservative monitoring levels
@@ -374,11 +495,46 @@ when auditioning test tones, impulses and noise.
 
 ### Render Audio
 
+Transparent passthrough:
+
 ```bash
 ./build/native/corrupt-render \
     laboratory/test_signals/generated/06_breakbeat_170bpm.wav \
     laboratory/recordings/06_breakbeat_passthrough.wav
 ```
+
+CRUSH processing:
+
+```bash
+./build/native/corrupt-render \
+    --engine crush \
+    --bits 4 \
+    --hold 24 \
+    --mix 1.0 \
+    laboratory/test_signals/generated/06_breakbeat_170bpm.wav \
+    laboratory/recordings/crush_system_rot.wav
+```
+
+Display available options:
+
+```bash
+./build/native/corrupt-render --help
+```
+
+| Option | Accepted values |
+|--------|-----------------|
+| --engine | none or crush |
+| --bits | 2-16 |
+| --hold | 1-256 |
+| --mix | 0.0-1.0 |
+| --bypass | Flag |
+| --help | Flag |
+
+Default engine selection is None.
+
+The renderer refuses to overwrite an existing
+output file. Choose a new output filename
+when repeating a render.
 
 The native renderer processes audio through the
 same portable DSP implementation used by the
@@ -386,6 +542,23 @@ embedded firmware.
 
 The current renderer uses 48-frame processing
 blocks and supports the final partial block.
+
+### CRUSH Auditioning Presets
+
+| Preset | Bits | Hold | Mix |
+|--------|------|------|-----|
+| SAMPLER | 12 | 2 | 1.00 |
+| RUST | 8 | 4 | 0.75 |
+| INDUSTRIAL | 6 | 12 | 1.00 |
+| SYSTEM ROT | 4 | 24 | 1.00 |
+| TOTAL CORRUPTION | 2 | 64 | 1.00 |
+
+These are engineering auditioning configurations,
+not persistent firmware preset slots.
+
+Extended hold lengths up to 256 frames provide
+additional aggressive degradation and tonal
+artifacts.
 
 ### Analyze Audio
 
@@ -414,7 +587,7 @@ Reports are generated in PNG and JSON formats.
 
 Default report directory:
 
-    build/analysis/
+build/analysis/
 
 Omit --require-exact when analyzing intentional
 signal transformations.
@@ -449,6 +622,10 @@ build/regression/
 
 The suite returns a nonzero exit code on failure.
 
+Effect-specific audio equivalence and renderer
+transparency tests are currently performed
+separately from this automated suite.
+
 ### Verified Passthrough Baseline
 
 | Reference signal | Samples verified |
@@ -462,12 +639,42 @@ The suite returns a nonzero exit code on failure.
 | Total | 3964236 |
 
 All six reference signals passed exact sample
-comparison during two consecutive regression runs.
+comparison during repeated regression runs.
 
 - Maximum absolute error: 0.0
 - RMS error: 0.0
 - Tests passed: 6/6
 - Tests failed: 0
+
+### CRUSH Validation Baseline
+
+| Validation | Result |
+|------------|--------|
+| Native DSP assertions | 113/113 |
+| Invalid CLI arguments rejected | 14/14 |
+| Desktop passthrough regression | 6/6 |
+| Python/C++ audio equivalence | 6/6 |
+| Digital transparency tests | 2/2 |
+| Embedded compilation | PASS |
+
+Final audio comparison groups:
+
+| Validation group | Samples compared |
+|------------------|------------------|
+| Passthrough regression | 3964236 |
+| Python/C++ equivalence | 3618696 |
+| Bypass and zero wet mix | 1206232 |
+| Total | 8789164 |
+
+All listed audio comparisons passed exact
+numerical sample equality.
+
+Maximum absolute error: 0.0.
+
+RMS error: 0.0.
+
+The total represents comparison operations
+and includes repeated source material.
 
 Desktop verification does not establish embedded
 real-time performance or physical audio fidelity.
@@ -479,6 +686,9 @@ reference audio, recordings and analysis reports
 are excluded from version control.
 
 Source code and dependency manifests are retained.
+
+Real-world auditioning recordings are maintained
+locally and are not distributed with the repository.
 
 ## Audio Engineering Laboratory
 
@@ -564,14 +774,32 @@ auditioning and verification procedures.
 | M00.4 | Reference firmware compilation | Complete |
 | M00.5 | Project repository initialization | Complete |
 | M00.6 | Desktop DSP laboratory | Complete |
-| **M00.7** | Audio engineering applications | Complete |
-| M00.8 | First signal destruction engine | Pending |
+| M00.7 | Audio engineering applications | Complete |
+| M00.8 | First signal destruction engine | Complete at release |
+
+Subsequent development will address:
+
+- Physical hardware bring-up
+- Firmware flashing and recovery
+- Stereo analog audio verification
+- Physical latency and fidelity measurements
+- ADC and GPIO control integration
+- Parameter mapping and smoothing
+- Embedded real-time DSP validation
+- Additional signal destruction engines
+- MUTATE integration
+- Prototype carrier PCB development
+- Prototype enclosure development
+
+Physical hardware milestones remain dependent
+on hardware availability.
 
 ## Documentation
 
 - [Engineering Log](docs/ENGINEERING_LOG.md)
 - [Known Issues](docs/KNOWN_ISSUES.md)
 - [Audio Engineering Laboratory](docs/AUDIO_LAB.md)
+- [CRUSH Engine Specification](docs/CRUSH_ENGINE.md)
 
 ## Licensing
 
