@@ -21,6 +21,9 @@ Last updated: 2026-12-10
 | TEST-002 | Regression build freshness | Review |
 | LAB-001 | Audio measurement limitations | Review |
 | LAB-002 | Desktop environment reproducibility | Review |
+| LAB-003 | Physical audio interface validation | Pending |
+| LAB-004 | Engineering session backup and reproducibility | Review |
+| LAB-005 | Audio application and runtime validation | Review |
 | LIC-001 | Project and dependency licensing | Pending |
 
 ## BUILD-001 - GCC 16 Compatibility
@@ -376,6 +379,171 @@ Future improvements may include:
 - Reference signal reproducibility checks
 - Automated continuous integration
 - Compiler and dependency version recording
+
+## LAB-003 - Physical Audio Interface Validation
+
+The PreSonus StudioLive AR22USB has been
+successfully enumerated and integrated into
+the workstation audio environment.
+
+Verified capabilities:
+
+- USB high-speed operation
+- ALSA snd_usb_audio driver operation
+- PipeWire Pro Audio profile
+- 22 USB capture channels
+- 4 USB playback channels
+- 24-bit audio sample resolution
+- Active 48000 Hz USB audio streams
+
+Physical mixer channel mapping has not
+been independently verified.
+
+Pending validation includes:
+
+- USB playback to physical output mapping
+- Physical input to USB capture mapping
+- Analog input and output gain calibration
+- External hardware loopback routing
+- Analog noise floor measurements
+- Frequency response measurements
+- Physical round-trip latency measurements
+- Audio interface clipping thresholds
+- Calibrated distortion measurements
+- Daisy Seed3 voltage and level compatibility
+
+The Logitech G733 headset is currently used
+for desktop stereo auditioning.
+
+Successful USB audio stream operation does
+not establish analog signal path fidelity.
+
+Before connecting prototype hardware:
+
+- Verify physical input and output routing.
+- Verify compatible signal voltage levels.
+- Disable phantom power on relevant inputs.
+- Establish conservative monitoring levels.
+- Prevent unintended audio feedback loops.
+
+This issue does not block native DSP
+algorithm development.
+
+Resolve during physical audio laboratory
+and prototype hardware integration.
+
+## LAB-004 - Engineering Session Backup and Reproducibility
+
+The dedicated Ardour engineering session
+is maintained outside the CORRUPT_01
+source repository.
+
+Session directory:
+
+~/Projects/corrupt-audio-lab/CORRUPT_01_LAB/
+
+Observed directory size at M00.7 closeout:
+
+26 MB
+
+The session contains local audio copies,
+routing configuration and session metadata.
+
+The saved Ardour session file checksum
+was recorded in the engineering log and
+audio laboratory documentation.
+
+The recorded checksum does not cover
+the complete session directory.
+
+Git repository synchronization does not
+provide backup of the external Ardour
+session or its associated audio files.
+
+The session can be reconstructed using
+the documented configuration and generated
+reference recordings.
+
+Reconstruction has not yet been independently
+tested on another workstation.
+
+Future improvements:
+
+- Independent session directory backup
+- Reusable Ardour engineering template
+- Session configuration export
+- Portable audio routing documentation
+- Session restoration verification
+- Session migration testing
+- Complete session artifact manifest
+
+Generated audio and workstation-specific
+session artifacts should remain separate
+from portable DSP source code.
+
+This issue does not block native DSP
+development.
+
+## LAB-005 - Audio Application and Runtime Validation
+
+The workstation audio engineering application
+stack has been installed and documented.
+
+Verified application and routing behavior:
+
+- Ardour JACK/PipeWire connectivity
+- Stereo audio playback
+- Reference and processed audio auditioning
+- Stereo polarity cancellation at the master meter
+- PipeWire audio graph inspection
+- USB audio interface stream activation
+
+Audacity, Carla and PlugData installation
+has been confirmed.
+
+Complete functional verification of these
+applications and their plugin formats
+remains pending.
+
+Observed audio graph configuration:
+
+- Sample rate: 48000 Hz
+- Active quantum: 512 frames
+- Default configured quantum: 1024 frames
+- Nominal active buffer interval: 10.67 ms
+
+No audio graph errors were observed during
+the recorded active graph snapshots.
+
+Snapshot observations do not establish
+long-duration audio stability.
+
+Pending validation includes:
+
+- Audacity recording and analysis workflows
+- Carla plugin hosting
+- PlugData standalone operation
+- PlugData plugin integration
+- Sustained audio graph performance
+- Audio dropout and xrun monitoring
+- CPU load under complex DSP workloads
+- Lower buffer size stability
+- Audio device reconnection behavior
+- Sample rate negotiation behavior
+- Quantitative DAW residual measurements
+
+The observed Ardour null test provides
+complementary meter-level verification.
+
+The automated desktop regression suite
+remains the authoritative mechanism for
+exact sample comparison.
+
+REW installation and calibrated physical
+measurement procedures remain deferred.
+
+This issue does not block initial CRUSH
+algorithm implementation.
 
 ## LIC-001 - Licensing
 

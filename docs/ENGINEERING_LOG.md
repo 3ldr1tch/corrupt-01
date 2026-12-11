@@ -3,7 +3,7 @@
 ## Project Information
 
 - Project: CORRUPT_01
-- Project baseline: v0.0.2-dev
+- Project baseline: v0.0.3-dev
 - Hardware revision: REV_00
 - Firmware version: 0.0.1-dev
 - Target: Daisy Seed3
@@ -22,7 +22,7 @@
 | M00.4 | Reference firmware compilation | Complete |
 | M00.5 | Project repository initialization | Complete |
 | M00.6 | Desktop DSP laboratory | Complete |
-| M00.7 | Audio engineering applications | Pending |
+| M00.7 | Audio engineering applications | Complete |
 | M00.8 | First signal destruction engine | Pending |
 
 ## Verified Toolchain Baseline
@@ -599,3 +599,300 @@ Next milestone: M00.7 - Audio engineering applications.
 Following workstation audio application setup,
 development will proceed to M00.8 and the
 first signal destruction engine, CRUSH.
+
+### LOG-0025 - Desktop Laboratory Release
+
+Completed repository closeout for M00.6.
+
+Established the desktop DSP laboratory baseline:
+
+- Project baseline: v0.0.2-dev
+- Firmware version: 0.0.1-dev
+- Hardware revision: REV_00
+- Commit: f4501fb87499f6bd699d79f32150caa755999a71
+
+Verified successful push of the main branch
+and annotated v0.0.2-dev tag to GitHub.
+
+Confirmed clean local working tree and
+synchronization with origin/main.
+
+### LOG-0026 - Audio Engineering Applications
+
+Completed workstation audio application
+reconnaissance and installation.
+
+Verified installed package versions:
+
+| Package | Version |
+|---------|---------|
+| ardour | 9.11-1 |
+| audacity | 1:3.7.9-1 |
+| carla | 2.5.10-4 |
+| plugdata-bin | 0.9.3_2-4 |
+| qpwgraph | 1.0.5-1 |
+| alsa-utils | 1.2.16-1 |
+| pipewire | 1:1.6.12-1 |
+| pipewire-jack | 1:1.6.12-1 |
+| wireplumber | 0.5.21-1 |
+
+Reviewed the PlugData AUR package definition
+before installation.
+
+The reviewed package retrieves a precompiled
+distribution from the upstream PlugData
+GitHub release repository.
+
+Ardour and PipeWire routing functionality
+were exercised during subsequent verification.
+
+Installation of Audacity, Carla and PlugData
+was confirmed. Their complete application
+and plugin functionality remains untested.
+
+REW, KiCad and FreeCAD installation was
+deferred until required by later milestones.
+
+### LOG-0027 - USB Audio Interface Integration
+
+Identified the primary desktop audio interface
+as the PreSonus StudioLive AR22USB.
+
+USB device identifier:
+
+194f:0704
+
+Verified ALSA device enumeration and operation
+through the snd_usb_audio driver.
+
+Observed USB interface capabilities:
+
+- USB high-speed operation
+- 22 audio capture channels
+- 4 audio playback channels
+- Asynchronous USB audio operation
+- 24-bit capture samples
+- 24-bit playback samples in 32-bit containers
+
+Reported supported sample rates:
+
+- 44100 Hz
+- 48000 Hz
+- 88200 Hz
+- 96000 Hz
+
+Verified automatic PipeWire Pro Audio profile
+activation.
+
+Observed both USB capture and playback
+streams operating at approximately 48000 Hz.
+
+The Logitech G733 headset remains the initial
+stereo monitoring device.
+
+The Behringer UMC404HD is associated with
+the separate laptop workstation and was not
+used for this verification.
+
+Physical mixer channel mapping and analog
+signal path verification remain pending.
+
+### LOG-0028 - Audio Server Configuration
+
+Verified PipeWire and JACK compatibility
+operation with Ardour.
+
+Recorded PipeWire clock configuration:
+
+| Parameter | Value |
+|-----------|-------|
+| Clock rate | 48000 Hz |
+| Allowed rates | 48000 Hz |
+| Default quantum | 1024 frames |
+| Minimum quantum | 32 frames |
+| Maximum quantum | 2048 frames |
+| Forced quantum | 0 |
+| Forced rate | 0 |
+
+Initial Ardour audio configuration used
+a 4096-frame buffer.
+
+Adjusted the Ardour buffer configuration
+to 512 frames.
+
+Verified active audio graph operation:
+
+- Sample rate: 48000 Hz
+- Active quantum: 512 frames
+- Nominal buffer interval: 10.67 ms
+- Audio graph errors during observed snapshots: 0
+
+No separate JACK daemon was required.
+
+The configured PipeWire default quantum
+remains 1024 frames.
+
+Observed active quantum and configured
+default quantum are distinct measurements.
+
+No persistent forced clock rate or quantum
+was required.
+
+Sustained audio performance and physical
+round-trip latency remain unverified.
+
+### LOG-0029 - Ardour Engineering Session
+
+Established the dedicated audio engineering
+session CORRUPT_01_LAB.
+
+Session directory:
+
+~/Projects/corrupt-audio-lab/CORRUPT_01_LAB/
+
+Session configuration:
+
+- Audio backend: JACK/PipeWire
+- Sample rate: 48000 Hz
+- Tempo: 170 BPM
+- Time signature: 4/4
+- Stereo master output
+- Stereo reference track: 01_REFERENCE
+- Stereo software track: 02_SOFTWARE
+- Track gains: 0 dB
+- Master gain: 0 dB
+- Disk monitoring
+
+Imported the synthetic breakbeat reference:
+
+laboratory/test_signals/generated/06_breakbeat_170bpm.wav
+
+Imported the corresponding software render:
+
+laboratory/recordings/06_breakbeat_passthrough.wav
+
+Both recordings were copied into the
+Ardour session during import.
+
+Verified both regions were visually aligned
+at the session start.
+
+Removed automatically assigned physical
+capture connections from the engineering
+playback tracks.
+
+Verified stereo routing from both tracks
+to the master output and from the master
+output to the Logitech G733 headset.
+
+No external analog audio loopback was
+configured.
+
+### LOG-0030 - Audio Auditioning and Null Test
+
+Successfully auditioned the reference and
+software-processed breakbeat recordings.
+
+Subjective listening verification confirmed
+successful playback of both recordings.
+
+Performed stereo polarity cancellation
+testing in Ardour.
+
+Test configuration:
+
+- Equal reference and software track gains
+- Normal reference track polarity
+- Inverted software track left polarity
+- Inverted software track right polarity
+- Simultaneous stereo playback
+- No intentional signal processing plugins
+
+Observed cancellation at the Ardour
+master output meter.
+
+The observed result is consistent with
+the exact sample equality established
+during M00.6 desktop regression testing.
+
+A numerical DAW residual measurement
+was not recorded.
+
+The automated desktop regression suite
+remains the authoritative exact sample
+comparison mechanism.
+
+Restored normal stereo polarity and
+saved the engineering session.
+
+Recorded session directory size: 26 MB.
+
+Observed saved session file SHA-256:
+
+dacb8eabe73696d8e1c46061e02658e952da4e46dc35f3de2bdebc73d8ff7072
+
+The checksum identifies the observed
+Ardour session file, not the complete
+session directory.
+
+The session is maintained outside the
+primary source repository and requires
+independent backup.
+
+### LOG-0031 - Audio Engineering Laboratory Closeout
+
+Created:
+
+docs/AUDIO_LAB.md
+
+Documented:
+
+- Audio engineering application inventory
+- Application installation procedures
+- PipeWire clock configuration
+- USB audio interface capabilities
+- Ardour engineering session configuration
+- Stereo audio routing
+- Reference and processed audio auditioning
+- Stereo polarity cancellation testing
+- Diagnostic commands
+- Session checksum and storage location
+- Physical validation limitations
+
+Updated the project README to include
+the audio engineering environment.
+
+Recorded the distinction between desktop
+verification and physical hardware
+validation.
+
+No embedded firmware or portable DSP
+source changes were required for M00.7.
+
+Intended development baseline:
+
+- Project baseline: v0.0.3-dev
+- Firmware version: 0.0.1-dev
+- Hardware revision: REV_00
+
+Audio engineering laboratory deliverables
+are complete.
+
+Final repository verification, commit,
+annotated tag and remote synchronization
+constitute milestone closeout.
+
+Next milestone: M00.8 - First signal
+destruction engine.
+
+The first engine will be CRUSH, implementing
+controlled bit-depth reduction and sample-rate
+degradation using the portable DSP core.
+
+Development will proceed through algorithm
+design, native implementation, automated
+verification, audio rendering, subjective
+auditioning and embedded compilation.
+
+Physical deployment remains dependent on
+Daisy Seed3 hardware availability.

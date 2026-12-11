@@ -17,7 +17,7 @@ sound design, and DIY electronics.
 
 ## Development Status
 
-- Project baseline: v0.0.2-dev
+- **Project baseline**: v0.0.3-dev
 - Hardware revision: REV_00
 - Firmware version: 0.0.1-dev
 - Development phase: M00 - Pre-hardware development
@@ -41,6 +41,12 @@ sound design, and DIY electronics.
 - PNG and JSON engineering reports
 - Automated end-to-end audio regression testing
 - Engineering documentation and issue tracking
+- PipeWire/JACK audio engineering environment
+- Multichannel USB audio interface integration
+- Dedicated Ardour engineering session
+- Reference and processed audio A/B auditioning
+- Stereo polarity cancellation testing
+- Experimental DSP prototyping environment
 
 Physical hardware validation remains pending.
 
@@ -474,6 +480,80 @@ are excluded from version control.
 
 Source code and dependency manifests are retained.
 
+## Audio Engineering Laboratory
+
+The desktop DSP laboratory is complemented by a
+dedicated audio engineering environment for
+subjective listening, signal comparison and
+future physical hardware validation.
+
+### Engineering Applications
+
+| Application | Version | Purpose |
+|-------------|---------|---------|
+| Ardour | 9.11 | Audio engineering sessions |
+| Audacity | 3.7.9 | Waveform inspection |
+| Carla | 2.5.10 | Audio plugin hosting |
+| PlugData | 0.9.3-2 | Experimental DSP prototyping |
+| qpwgraph | 1.0.5 | Audio routing |
+| PipeWire | 1.6.12 | Audio server |
+| WirePlumber | 0.5.21 | Audio session management |
+
+These applications are not required to compile
+the embedded firmware or portable DSP core.
+
+### Audio Hardware
+
+The development workstation uses a PreSonus
+StudioLive AR22USB audio interface.
+
+Verified digital interface capabilities:
+
+- 22 USB audio capture channels
+- 4 USB audio playback channels
+- 24-bit audio resolution
+- PipeWire Pro Audio profile
+- Active 48000 Hz operation
+
+A Logitech G733 headset provides initial
+stereo monitoring.
+
+Physical channel mapping, analog calibration
+and external hardware loopback measurements
+remain pending.
+
+### Engineering Session
+
+A dedicated Ardour session has been established:
+
+- Session: CORRUPT_01_LAB
+- Backend: JACK/PipeWire
+- Sample rate: 48000 Hz
+- Observed active buffer: 512 frames
+- Tempo: 170 BPM
+- Reference track: 01_REFERENCE
+- Processed track: 02_SOFTWARE
+
+The session is maintained outside the primary
+source repository.
+
+Reference and software-processed breakbeat
+recordings were successfully auditioned.
+
+Stereo polarity cancellation was observed
+at the Ardour master meter.
+
+Exact sample equality remains independently
+verified by the automated desktop regression
+suite.
+
+The observed buffer interval does not establish
+physical round-trip latency.
+
+See [Audio Engineering Laboratory](docs/AUDIO_LAB.md)
+for installation, configuration, routing,
+auditioning and verification procedures.
+
 ## Development Roadmap
 
 | Milestone | Description | Status |
@@ -484,13 +564,14 @@ Source code and dependency manifests are retained.
 | M00.4 | Reference firmware compilation | Complete |
 | M00.5 | Project repository initialization | Complete |
 | M00.6 | Desktop DSP laboratory | Complete |
-| M00.7 | Audio engineering applications | Pending |
+| **M00.7** | Audio engineering applications | Complete |
 | M00.8 | First signal destruction engine | Pending |
 
 ## Documentation
 
 - [Engineering Log](docs/ENGINEERING_LOG.md)
 - [Known Issues](docs/KNOWN_ISSUES.md)
+- [Audio Engineering Laboratory](docs/AUDIO_LAB.md)
 
 ## Licensing
 
